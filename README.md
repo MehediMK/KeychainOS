@@ -31,3 +31,14 @@ This first modular pass intentionally preserves the original code in a single tr
 
 ## Validation status
 Source was structurally split from the uploaded firmware. It has not been compiled against your exact ESP32 board or tested on your hardware in this environment.
+
+
+## Digital Pet 2.0 upgrade
+- Animated CSS companion on the mobile dashboard (idle, feed, play, sleep, loved, level-up).
+- Animated monochrome pixel companion on the SSD1306 OLED.
+- Pet happiness, energy, hunger, XP and level are synchronized through `/api/state`.
+- Pet progress is stored in ESP32 Preferences (NVS) and restored after reboot.
+- Pet actions are validated; play is rejected when energy is too low.
+- No additional hardware is required.
+
+The pet simulation decays while the ESP32 is powered. Offline time across a reboot is not calculated because this hardware-only configuration has no RTC or internet time source.

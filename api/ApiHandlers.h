@@ -33,6 +33,9 @@ void handleState() {
   j += "\"hunger\":"; j.concat(petHunger);    j += ",";
   j += "\"mood\":\""; j += jsonEscape(petMood); j += "\",";
   j += "\"petAction\":\""; j += jsonEscape(petAction); j += "\",";
+  j += "\"petLevel\":"; j.concat(petLevel); j += ",";
+  j += "\"petXP\":"; j.concat(petTotalXP % PET_XP_PER_LEVEL); j += ",";
+  j += "\"petXPNext\":"; j.concat(PET_XP_PER_LEVEL); j += ",";
   j += "\"snakeScore\":";    j.concat(snakeScore);      j += ",";
   j += "\"snakeBest\":";     j.concat(snakeHighScore);  j += ",";
   j += "\"snakeRunning\":";  j += (snakeRunning ? "true" : "false"); j += ",";
@@ -207,9 +210,14 @@ void handleTerminal() {
 }
 
 void handlePet() {
-  if (server.hasArg("action")) petActionDo(server.arg("action"));
+  bool accepted = true;
+  if (server.hasArg("action")) accepted = petActionDo(server.arg("action"));
   currentScreen = "pet";
-  sendJson("{\"ok\":true}");
+  String j = "{\"ok\":" + String(accepted ? "true" : "false") + ",\"happy\":" + String(petHappiness)
+           + ",\"energy\":" + String(petEnergy) + ",\"hunger\":" + String(petHunger)
+           + ",\"level\":" + String(petLevel) + ",\"xp\":" + String(petTotalXP % PET_XP_PER_LEVEL)
+           + ",\"mood\":\"" + jsonEscape(petMood) + "\",\"action\":\"" + jsonEscape(petAction) + "\"}";
+  sendJson(j);
 }
 
 void handleGame() {

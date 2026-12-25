@@ -89,6 +89,7 @@ unsigned long lastOledUpdate          = 0;
 String        timerMode               = "focus";
 
 // Pet
+#define PET_XP_PER_LEVEL 100UL
 int           petHappiness  = 75;
 int           petEnergy     = 80;
 int           petHunger     = 25;
@@ -98,6 +99,9 @@ unsigned long petActionAt   = 0;
 String        petAction     = "idle";
 uint8_t       petFrame      = 0;
 unsigned long petLastAnim   = 0;
+uint32_t      petTotalXP    = 0;
+uint8_t       petLevel      = 1;
+unsigned long petLastSave   = 0;
 
 // Scores
 uint32_t snakeScore=0, snakeHighScore=0, shooterScore=0, shooterHighScore=0;

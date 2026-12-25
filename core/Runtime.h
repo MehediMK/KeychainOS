@@ -34,7 +34,7 @@ void setup() {
   WiFi.setSleep(false);
   if (!WiFi.softAP(AP_SSID, AP_PASSWORD)) Serial.println("WiFi AP start failed!");
 
-  resetPet(); petLastUpdate = millis(); petLastAnim = millis();
+  loadPetState();
   resetSnake();
   resetShooter();
 

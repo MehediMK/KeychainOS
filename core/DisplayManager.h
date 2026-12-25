@@ -64,25 +64,73 @@ void drawScanner() {
   else { display.setCursor(0, 20); display.println("Open mobile dashboard"); display.setCursor(0, 35); display.println("to scan networks."); }
 }
 
-void drawPet() {
-  display.clearDisplay();
-  display.setCursor(0, 0);  display.print("PIXEL PET");
-  display.setCursor(82, 0); display.print(petMood);
-  display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
-  int bounce = (petFrame % 2) ? 1 : 0;
-  int cx = 64, cy = 34 + bounce;
-  display.drawRoundRect(cx - 18, cy - 14, 36, 28, 8, SSD1306_WHITE);
-  display.fillCircle(cx - 8, cy - 4, 2, SSD1306_WHITE);
-  display.fillCircle(cx + 8, cy - 4, 2, SSD1306_WHITE);
-  if (petMood == "Sad" || petMood == "Hungry") display.drawLine(cx - 5, cy + 8, cx + 5, cy + 8, SSD1306_WHITE);
-  else { display.drawLine(cx - 5, cy + 5, cx, cy + 8, SSD1306_WHITE); display.drawLine(cx, cy + 8, cx + 5, cy + 5, SSD1306_WHITE); }
-  display.setCursor(0, 48);
-  display.print("H:"); display.print(petHappiness);
-  display.print(" E:"); display.print(petEnergy);
-  display.print(" F:"); display.print(100 - petHunger);
-  display.setCursor(0, 57); display.print("Action: "); display.print(petAction);
+void drawPetCharacter(int cx, int cy) {
+  const bool sleeping = petAction == "sleep" || petMood == "Sleepy";
+  const bool eating = petAction == "feed";
+  const bool playing = petAction == "play";
+  const bool celebrating = petAction == "levelup";
+  const bool blink = (petFrame % 9 == 0);
+  const int bounce = (playing || celebrating) ? ((petFrame & 1) ? -3 : 2) : ((petFrame & 3) == 0 ? 1 : 0);
+  cy += bounce;
+
+  // Pixel-style companion body and ears.
+  display.fillRoundRect(cx - 19, cy - 15, 38, 31, 9, SSD1306_WHITE);
+  display.fillCircle(cx - 13, cy - 13, 5, SSD1306_WHITE);
+  display.fillCircle(cx + 13, cy - 13, 5, SSD1306_WHITE);
+  display.fillCircle(cx - 13, cy - 13, 2, SSD1306_BLACK);
+  display.fillCircle(cx + 13, cy - 13, 2, SSD1306_BLACK);
+
+  if (sleeping) {
+    display.drawLine(cx - 11, cy - 3, cx - 5, cy - 3, SSD1306_BLACK);
+    display.drawLine(cx + 5, cy - 3, cx + 11, cy - 3, SSD1306_BLACK);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(cx + 22, cy - 19); display.print("zZ");
+  } else if (blink) {
+    display.drawLine(cx - 11, cy - 3, cx - 5, cy - 3, SSD1306_BLACK);
+    display.drawLine(cx + 5, cy - 3, cx + 11, cy - 3, SSD1306_BLACK);
+  } else {
+    display.fillCircle(cx - 8, cy - 3, 2, SSD1306_BLACK);
+    display.fillCircle(cx + 8, cy - 3, 2, SSD1306_BLACK);
+  }
+
+  if (petMood == "Sad" || petMood == "Hungry") {
+    display.drawLine(cx - 5, cy + 9, cx, cy + 6, SSD1306_BLACK);
+    display.drawLine(cx, cy + 6, cx + 5, cy + 9, SSD1306_BLACK);
+  } else {
+    display.drawLine(cx - 5, cy + 5, cx, cy + 9, SSD1306_BLACK);
+    display.drawLine(cx, cy + 9, cx + 5, cy + 5, SSD1306_BLACK);
+  }
+
+  if (eating) {
+    display.drawCircle(cx + 25, cy + 5, 4, SSD1306_WHITE);
+    display.drawLine(cx + 25, cy + 1, cx + 27, cy - 3, SSD1306_WHITE);
+  } else if (playing) {
+    display.drawLine(cx - 18, cy + 2, cx - 25, cy - 4, SSD1306_WHITE);
+    display.drawLine(cx + 18, cy + 2, cx + 25, cy - 4, SSD1306_WHITE);
+  } else if (celebrating) {
+    display.drawPixel(cx - 27, cy - 18, SSD1306_WHITE);
+    display.drawPixel(cx + 27, cy - 18, SSD1306_WHITE);
+    display.drawPixel(cx, cy - 23, SSD1306_WHITE);
+  }
 }
 
+void drawPet() {
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0); display.print("PIXEL PET  LV"); display.print(petLevel);
+  display.setCursor(91, 0); display.print(petMood.substring(0, 6));
+  display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+
+  drawPetCharacter(64, 31);
+
+  display.setCursor(0, 49); display.print("H"); display.print(petHappiness);
+  display.setCursor(43, 49); display.print("E"); display.print(petEnergy);
+  display.setCursor(86, 49); display.print("F"); display.print(100 - petHunger);
+  display.drawRect(0, 59, 128, 4, SSD1306_WHITE);
+  int xpWidth = (int)((petTotalXP % PET_XP_PER_LEVEL) * 124UL / PET_XP_PER_LEVEL);
+  if (xpWidth > 0) display.fillRect(2, 60, xpWidth, 2, SSD1306_WHITE);
+}
 void drawSnake() {
   display.clearDisplay();
   display.setCursor(0, 0); display.print("SNAKE  SCORE:"); display.print(snakeScore);

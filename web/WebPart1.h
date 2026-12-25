@@ -95,7 +95,20 @@ body[data-theme="light"] .pad button{background:#e2e8f0;}
 .pad .empty{visibility:hidden}
 .shooterpad{display:flex;gap:10px;justify-content:center;margin:15px auto}
 .shooterpad button{min-width:74px;height:53px;touch-action:none;user-select:none}
-.petface{font-size:66px;text-align:center;padding:12px}
+.pet-stage{min-height:190px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:radial-gradient(circle at 50% 65%,#163b59 0%,#101a2c 48%,transparent 78%);margin:8px 0 14px}
+.pet-avatar{width:126px;height:126px;position:relative;animation:pet-float 2.2s ease-in-out infinite;filter:drop-shadow(0 0 20px #37dfff55)}
+.pet-body{position:absolute;left:17px;top:31px;width:92px;height:82px;border-radius:42% 42% 38% 38%;background:linear-gradient(145deg,#b9f5ff,#37dfff 58%,#4e78d9);border:3px solid #d8fbff;box-shadow:inset -9px -10px 0 #1b6d9b55,0 0 22px #37dfff55}
+.pet-ear{position:absolute;top:20px;width:31px;height:37px;background:#37dfff;border:3px solid #d8fbff;border-radius:70% 70% 20% 20%;z-index:0}.pet-ear.left{left:23px;transform:rotate(-22deg)}.pet-ear.right{right:23px;transform:rotate(22deg)}
+.pet-eye{position:absolute;top:61px;width:9px;height:13px;border-radius:50%;background:#10233d;z-index:2}.pet-eye.left{left:43px}.pet-eye.right{right:43px}
+.pet-mouth{position:absolute;left:58px;top:82px;width:12px;height:8px;border-bottom:3px solid #10233d;border-radius:0 0 12px 12px;z-index:2}
+.pet-cheek{position:absolute;top:80px;width:13px;height:7px;border-radius:50%;background:#ff9bb3;opacity:.85;z-index:2}.pet-cheek.left{left:31px}.pet-cheek.right{right:31px}
+.pet-shadow{position:absolute;bottom:18px;width:76px;height:12px;border-radius:50%;background:#0008;filter:blur(6px);animation:pet-shadow 2.2s ease-in-out infinite}
+.pet-fx{position:absolute;top:23px;right:calc(50% - 83px);font-size:22px;opacity:0;transform:translateY(8px)}
+.pet-stage.action-play .pet-avatar{animation:pet-hop .42s ease-in-out infinite}.pet-stage.action-feed .pet-avatar{animation:pet-nibble .18s ease-in-out infinite}.pet-stage.action-sleep .pet-avatar{animation:pet-sleep 2.8s ease-in-out infinite}.pet-stage.action-levelup .pet-avatar{animation:pet-celebrate .5s ease-in-out infinite}.pet-stage.action-pet .pet-avatar{animation:pet-loved .55s ease-in-out infinite}
+.pet-stage.mood-sad .pet-mouth,.pet-stage.mood-hungry .pet-mouth{top:87px;border-bottom:0;border-top:3px solid #10233d;border-radius:12px 12px 0 0}
+.pet-stage.action-sleep .pet-eye,.pet-stage.mood-sleepy .pet-eye{height:3px;top:67px;border-radius:4px}.pet-stage.action-sleep .pet-fx,.pet-stage.mood-sleepy .pet-fx{opacity:1;content:"Zz";animation:pet-zzz 1.5s ease-in-out infinite}
+.pet-stage.action-levelup .pet-fx{opacity:1;animation:pet-zzz .7s ease-in-out infinite}.pet-stage.action-play .pet-fx{opacity:1}.pet-level-row{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin-top:13px}.pet-xp{height:7px;background:#263850;border-radius:10px;overflow:hidden;margin-top:7px}.pet-xp span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:10px;transition:width .35s}
+@keyframes pet-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}@keyframes pet-shadow{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(.78);opacity:.3}}@keyframes pet-hop{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-18px) rotate(5deg)}}@keyframes pet-nibble{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(4deg) scale(.96)}}@keyframes pet-sleep{0%,100%{transform:translateY(3px) rotate(3deg)}50%{transform:translateY(7px) rotate(-3deg)}}@keyframes pet-celebrate{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(8deg)}}@keyframes pet-loved{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes pet-zzz{0%{transform:translateY(8px) scale(.7);opacity:0}50%{opacity:1}100%{transform:translateY(-12px) scale(1.1);opacity:0}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
 .stat{background:#0b1728;border:1px solid var(--border);border-radius:12px;padding:10px}
 body[data-theme="light"] .stat{background:#f8fafc;}

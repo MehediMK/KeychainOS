@@ -70,8 +70,12 @@ const char HTML_P3[] PROGMEM = R"rawpart3(
 <section class="panel" id="pet">
   <div class="card">
     <div class="section-title"><h3>Your Digital Pet</h3><span class="pill" id="mood">Happy</span></div>
-    <div class="petface" id="petface">ʕ•ᴥ•ʔ</div>
+    <div class="pet-stage mood-happy action-idle" id="petStage" aria-label="Animated digital pet">
+      <div class="pet-shadow"></div><div class="pet-fx" id="petFx">✦</div>
+      <div class="pet-avatar" id="petAvatar"><div class="pet-ear left"></div><div class="pet-ear right"></div><div class="pet-body"></div><div class="pet-eye left"></div><div class="pet-eye right"></div><div class="pet-cheek left"></div><div class="pet-cheek right"></div><div class="pet-mouth"></div></div>
+    </div>
     <div style="text-align:center;color:var(--muted);font-size:12px" id="petAction">Your buddy is waiting for you.</div>
+    <div class="pet-level-row"><span id="petLevel">LEVEL 1</span><span id="petXpText">0 / 100 XP</span></div><div class="pet-xp"><span id="petXpBar" style="width:0%"></span></div>
     <div class="stats">
       <div class="stat"><span style="font-size:11px;color:var(--muted)">Happiness</span><b id="happy">75%</b><div class="bar"><span id="happyBar" style="width:75%"></span></div></div>
       <div class="stat"><span style="font-size:11px;color:var(--muted)">Energy</span><b id="energy">80%</b><div class="bar"><span id="energyBar" style="width:80%"></span></div></div>
@@ -83,7 +87,7 @@ const char HTML_P3[] PROGMEM = R"rawpart3(
       <button class="btn" onclick="pet('sleep')">💤 Sleep</button>
       <button class="btn" onclick="pet('pet')">♡ Pet</button>
     </div>
-    <p class="note">Your pet's needs slowly change while the ESP32 is powered on.</p>
+    <p class="note">Your pet grows with every interaction. Progress is saved on the device.</p>
   </div>
 </section>
 

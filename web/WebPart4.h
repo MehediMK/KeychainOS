@@ -29,8 +29,19 @@ async function refresh(){
   timerStatus.innerText=d.timerFinished?"SESSION COMPLETE":d.timerRunning?"FOCUS IN PROGRESS":"READY / PAUSED";
   happy.innerText=d.happy+"%";energy.innerText=d.energy+"%";full.innerText=(100-d.hunger)+"%";
   happyBar.style.width=d.happy+"%";energyBar.style.width=d.energy+"%";fullBar.style.width=(100-d.hunger)+"%";
-  mood.innerText=d.mood;petAction.innerText=d.petAction;
-  petface.innerText=d.mood==="Sad"?"ಥ_ಥ":d.mood==="Sleepy"?"(-_-) zZ":d.mood==="Hungry"?"(ᵕ—ᴗ—)":d.petAction==="play"?"ᕕ( ᐛ )ᕗ":"ʕ•ᴥ•ʔ";
+  mood.innerText=d.mood;petAction.innerText=petActionLabel(d.petAction,d.mood);
+  const petStage=document.getElementById('petStage');
+  if(petStage){
+    const moodClass=String(d.mood||'happy').toLowerCase();
+    const actionClass=String(d.petAction||'idle').toLowerCase();
+    petStage.className='pet-stage mood-'+moodClass+' action-'+actionClass;
+    const fx=document.getElementById('petFx');
+    if(fx)fx.innerText=actionClass==='sleep'?'Zz':actionClass==='feed'?'♥':actionClass==='play'?'✦':actionClass==='levelup'?'✧':'♡';
+  }
+  const level=document.getElementById('petLevel'),xpText=document.getElementById('petXpText'),xpBar=document.getElementById('petXpBar');
+  if(level)level.innerText='LEVEL '+(d.petLevel||1);
+  if(xpText)xpText.innerText=(d.petXP||0)+' / '+(d.petXPNext||100)+' XP';
+  if(xpBar)xpBar.style.width=Math.min(100,((d.petXP||0)/(d.petXPNext||100))*100)+'%';
   snakeScore.innerText=d.snakeScore;snakeBest.innerText=d.snakeBest;snakeBestHome.innerText=d.snakeBest;
   snakeState.innerText=d.snakeOver?"Game over — start a new game.":d.snakeRunning?"Playing now":"Ready / paused";
   shooterScore.innerText=d.shooterScore;shooterBest.innerText=d.shooterBest;shooterBestHome.innerText=d.shooterBest;
@@ -77,7 +88,15 @@ async function runCommand(){const c=terminalInput.value.trim();if(!c)return;cons
 async function screenControl(s){await api("/api/display?state="+s);}
 async function setBrightness(v){await api("/api/display?brightness="+v);}
 async function syncClock(){const now=new Date();const p=new URLSearchParams({time:now.toLocaleTimeString("en-GB"),date:now.toLocaleDateString("en-GB")});await api("/api/clock?"+p.toString());}
-async function pet(a){await api("/api/pet?action="+a);refresh();}
+function petActionLabel(action,mood){
+  const labels={idle:'Your buddy is hanging out with you.',feed:'Yum! Thanks for the snack.',play:'That was fun! Let’s play again.',sleep:'Shhh… your buddy is resting.',pet:'Your buddy feels loved.',levelup:'LEVEL UP! Your buddy grew stronger.'};
+  return labels[action]||('Feeling '+String(mood||'happy').toLowerCase()+'.');
+}
+async function pet(a){
+  const result=await api('/api/pet?action='+encodeURIComponent(a));
+  if(result&&result.ok===false&&a==='play')document.getElementById('petAction').innerText='Your buddy is too tired. Let it rest first.';
+  await refresh();
+}
 async function game(n,c){await api("/api/game?name="+n+"&cmd="+c);refresh();}
 async function holdStart(d){await api("/api/game?name=shooter&cmd="+d);}
 function bindHold(id,dir){const el=document.getElementById(id);let t=null;const s=e=>{e.preventDefault();holdStart(dir);t=setInterval(()=>holdStart(dir),115);};const p=()=>{if(t){clearInterval(t);t=null;}};el.addEventListener("pointerdown",s);["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,p));}
