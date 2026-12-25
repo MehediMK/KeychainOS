@@ -42,7 +42,36 @@ void petAwardXP(uint16_t amount) {
   if (petLevel > oldLevel) {
     petAction = "levelup";
     petActionAt = millis();
+    petEvolutionAnimUntil = millis() + 3200UL;
   }
+}
+
+
+// Evolution milestones are derived from the existing persistent level/XP;
+// no extra NVS keys are required, so existing pet saves remain compatible.
+const char* petEvolutionStage() {
+  if (petLevel >= 10) return "adult";
+  if (petLevel >= 5) return "teen";
+  return "baby";
+}
+
+const char* petEvolutionName() {
+  if (petLevel >= 10) return "ADULT";
+  if (petLevel >= 5) return "TEEN";
+  return "BABY";
+}
+
+uint8_t petNextEvolutionLevel() {
+  if (petLevel < 5) return 5;
+  if (petLevel < 10) return 10;
+  return 0; // final evolution reached
+}
+
+uint32_t petXPToNextEvolution() {
+  const uint8_t nextLevel = petNextEvolutionLevel();
+  if (nextLevel == 0) return 0;
+  const uint32_t targetXP = ((uint32_t)nextLevel - 1UL) * PET_XP_PER_LEVEL;
+  return targetXP > petTotalXP ? targetXP - petTotalXP : 0;
 }
 
 void petUpdateMood() {
@@ -54,6 +83,7 @@ void petUpdateMood() {
   else if (petHunger >= 80) petMood = "Hungry";
   else if (petEnergy <= 20) petMood = "Sleepy";
   else if (petHappiness <= 25) petMood = "Sad";
+  else if (petHappiness <= 40) petMood = "Bored";
   else petMood = "Happy";
 }
 
@@ -65,6 +95,8 @@ void resetPet() {
   petLevel = 1;
   petMood = "Happy";
   petAction = "idle";
+  petSleepRewardPending = false;
+  petEvolutionAnimUntil = 0;
   petFrame = 0;
   petLastUpdate = millis();
   petLastAnim = millis();
@@ -80,8 +112,28 @@ void updatePet() {
     petFrame = (petFrame + 1) & 0x0F;
   }
 
-  if (petAction != "idle" && now - petActionAt >= PET_ACTION_MS) {
-    petAction = "idle";
+  // Level-up is a one-shot celebration. The previous implementation excluded
+  // "levelup" from the reset condition, leaving that action active forever;
+  // the browser therefore kept applying the infinite shake animation.
+  const unsigned long actionDuration =
+      (petAction == "sleep") ? 8000UL :
+      (petAction == "levelup") ? 1800UL : PET_ACTION_MS;
+
+  if (petAction != "idle" && now - petActionAt >= actionDuration) {
+    if (petAction == "sleep" && petSleepRewardPending) {
+      petEnergy = min(100, petEnergy + 35);
+      petHappiness = min(100, petHappiness + 5);
+      petSleepRewardPending = false;
+      petAwardXP(2);
+      savePetState();
+    }
+
+    // petAwardXP() may start a fresh level-up during sleep completion.
+    // Preserve that newly-started celebration, but always expire an old one.
+    if (petAction != "levelup" || now - petActionAt >= 1800UL) {
+      petAction = "idle";
+      petActionAt = now;
+    }
     petUpdateMood();
   }
 
@@ -100,7 +152,8 @@ void updatePet() {
 bool petActionDo(const String& action) {
   if (action != "feed" && action != "play" && action != "sleep" && action != "pet") return false;
 
-  // Avoid replacing a level-up animation with a second short action.
+  // Do not interrupt a sleep cycle or level-up celebration.
+  if (petAction == "sleep" || petAction == "levelup") return false;
   petAction = action;
   petActionAt = millis();
 
@@ -120,9 +173,8 @@ bool petActionDo(const String& action) {
     petHunger = min(100, petHunger + 8);
     petAwardXP(8);
   } else if (action == "sleep") {
-    petEnergy = min(100, petEnergy + 35);
-    petHappiness = min(100, petHappiness + 5);
-    petAwardXP(2);
+    // Sleep is a timed behaviour: recovery is granted when the animation ends.
+    petSleepRewardPending = true;
   } else if (action == "pet") {
     petHappiness = min(100, petHappiness + 12);
     petAwardXP(3);

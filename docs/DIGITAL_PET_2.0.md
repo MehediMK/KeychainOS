@@ -30,3 +30,21 @@
 - This implementation uses the existing include order and single-translation-unit architecture.
 - No additional hardware or external assets are required.
 - Hardware compilation and physical OLED behavior still need verification in Arduino IDE 1.8.19.
+
+
+## Digital Pet 2.1 — Evolution
+- Baby form: Levels 1–4.
+- Teen form: Levels 5–9.
+- Adult form: Level 10 onward.
+- Evolution is derived from cumulative XP (100 XP per level), so existing NVS saves remain compatible.
+- Mobile dashboard changes avatar silhouette, color treatment and evolution badge; OLED adds monochrome crest/crown details and stage label.
+- `/api/state` and `/api/pet` expose evolution stage, name, next evolution level and remaining XP.
+
+
+## Digital Pet 2.1 — Evolution
+- Baby form: Levels 1–4.
+- Teen form: Levels 5–9.
+- Adult form: Level 10 onward.
+- Evolution is derived from cumulative XP (100 XP per level), so existing NVS saves remain compatible.
+- Mobile dashboard changes avatar silhouette, color treatment and evolution badge; OLED adds monochrome crest/crown details and stage label.
+- `/api/state` and `/api/pet` expose evolution stage, name, next evolution level and remaining XP.

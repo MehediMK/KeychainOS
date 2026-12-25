@@ -101,7 +101,16 @@ uint8_t       petFrame      = 0;
 unsigned long petLastAnim   = 0;
 uint32_t      petTotalXP    = 0;
 uint8_t       petLevel      = 1;
+
+// Forward declarations: DisplayManager.h is included before DigitalPet.h.
+// Implementations remain in features/DigitalPet.h.
+const char* petEvolutionStage();
+const char* petEvolutionName();
+uint8_t petNextEvolutionLevel();
+uint32_t petXPToNextEvolution();
 unsigned long petLastSave   = 0;
+unsigned long petEvolutionAnimUntil = 0;
+bool petSleepRewardPending = false;
 
 // Scores
 uint32_t snakeScore=0, snakeHighScore=0, shooterScore=0, shooterHighScore=0;

@@ -2,6 +2,7 @@
 const char HTML_P4[] PROGMEM = R"rawpart4(
 <nav class="mobile-nav"><button class="active" onclick="mobilePage('home',this)"><span>⌂</span>Home</button><button onclick="mobilePage('arcade',this)"><span>✦</span>Arcade</button><button onclick="mobilePage('studio',this)"><span>◇</span>Studio</button><button onclick="mobilePage('tools',this)"><span>⌘</span>Tools</button><button onclick="mobilePage('settings',this)"><span>⚙</span>Settings</button></nav>
 <script>
+let lastPetEvolution=null;
 const pageNames={home:"Dashboard",arcade:"Pocket Arcade",studio:"Creative Studio",tools:"System Tools",system:"System Monitor",timer:"Pomodoro Timer",notification:"Notifications",pet:"Digital Pet",snake:"Snake Game",shooter:"Space Shooter",audio:"Audio Visualizer",pixelart:"Pixel Art Board",qr:"QR Generator",wifi:"WiFi Scanner",terminal:"Mini Terminal",settings:"Settings"};
 const modeMap={home:"home",arcade:"home",studio:"home",tools:"home",settings:"home",terminal:"system",system:"system",timer:"timer",notification:"notification",pet:"pet",snake:"snake",shooter:"shooter",audio:"equalizer",pixelart:"pixelart",qr:"qr",wifi:"scanner"};
 function showPage(id,element){
@@ -34,12 +35,18 @@ async function refresh(){
   if(petStage){
     const moodClass=String(d.mood||'happy').toLowerCase();
     const actionClass=String(d.petAction||'idle').toLowerCase();
-    petStage.className='pet-stage mood-'+moodClass+' action-'+actionClass;
+    const stage=String(d.petEvolution||'baby').toLowerCase();
+    const changed=lastPetEvolution!==null && lastPetEvolution!==stage;
+    petStage.className='pet-stage evo-'+stage+' mood-'+moodClass+' action-'+actionClass+(changed?' evolving':'');
+    if(changed)window.setTimeout(()=>petStage.classList.remove('evolving'),2600);
+    lastPetEvolution=stage;
     const fx=document.getElementById('petFx');
-    if(fx)fx.innerText=actionClass==='sleep'?'Zz':actionClass==='feed'?'♥':actionClass==='play'?'✦':actionClass==='levelup'?'✧':'♡';
+    if(fx)fx.innerText=actionClass==='sleep'?'Zz':actionClass==='feed'?'♥':actionClass==='play'?'✦':actionClass==='levelup'?'✧':moodClass==='bored'?'…':'♡';
   }
   const level=document.getElementById('petLevel'),xpText=document.getElementById('petXpText'),xpBar=document.getElementById('petXpBar');
-  if(level)level.innerText='LEVEL '+(d.petLevel||1);
+  if(level)level.innerText='LEVEL '+(d.petLevel||1)+' · '+String(d.petEvolutionName||'BABY');
+  const evolution=document.getElementById('petEvolution');if(evolution)evolution.innerText=d.petEvolutionName||'BABY';
+  const evolutionHint=document.getElementById('petEvolutionHint');if(evolutionHint)evolutionHint.innerText=(d.petNextEvolutionLevel?('Next evolution: '+(d.petEvolution==='baby'?'TEEN':'ADULT')+' at Level '+d.petNextEvolutionLevel+' · '+(d.petXPToEvolution||0)+' XP to go'):'MAX EVOLUTION REACHED');
   if(xpText)xpText.innerText=(d.petXP||0)+' / '+(d.petXPNext||100)+' XP';
   if(xpBar)xpBar.style.width=Math.min(100,((d.petXP||0)/(d.petXPNext||100))*100)+'%';
   snakeScore.innerText=d.snakeScore;snakeBest.innerText=d.snakeBest;snakeBestHome.innerText=d.snakeBest;

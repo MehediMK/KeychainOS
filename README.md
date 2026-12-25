@@ -42,3 +42,17 @@ Source was structurally split from the uploaded firmware. It has not been compil
 - No additional hardware is required.
 
 The pet simulation decays while the ESP32 is powered. Offline time across a reboot is not calculated because this hardware-only configuration has no RTC or internet time source.
+
+
+## Digital Pet 2.1 — Evolution system
+- Baby (Lv 1–4), Teen (Lv 5–9), Adult (Lv 10+).
+- Existing cumulative XP and NVS storage are reused; no reset or new hardware required.
+- Mobile and OLED render the same evolution stage from the ESP32 state.
+- Evolution milestones: Teen at 400 total XP; Adult at 900 total XP.
+
+
+## Digital Pet 2.1 — Evolution system
+- Baby (Lv 1–4), Teen (Lv 5–9), Adult (Lv 10+).
+- Existing cumulative XP and NVS storage are reused; no reset or new hardware required.
+- Mobile and OLED render the same evolution stage from the ESP32 state.
+- Evolution milestones: Teen at 400 total XP; Adult at 900 total XP.
