@@ -112,17 +112,28 @@ void updatePet() {
     petFrame = (petFrame + 1) & 0x0F;
   }
 
-  const unsigned long actionDuration = (petAction == "sleep") ? 8000UL : PET_ACTION_MS;
+  // Level-up is a one-shot celebration. The previous implementation excluded
+  // "levelup" from the reset condition, leaving that action active forever;
+  // the browser therefore kept applying the infinite shake animation.
+  const unsigned long actionDuration =
+      (petAction == "sleep") ? 8000UL :
+      (petAction == "levelup") ? 1800UL : PET_ACTION_MS;
+
   if (petAction != "idle" && now - petActionAt >= actionDuration) {
     if (petAction == "sleep" && petSleepRewardPending) {
       petEnergy = min(100, petEnergy + 35);
       petHappiness = min(100, petHappiness + 5);
-      petAwardXP(2);
       petSleepRewardPending = false;
+      petAwardXP(2);
       savePetState();
     }
-    // Preserve a newly triggered level-up celebration after sleep completes.
-    if (petAction != "levelup") petAction = "idle";
+
+    // petAwardXP() may start a fresh level-up during sleep completion.
+    // Preserve that newly-started celebration, but always expire an old one.
+    if (petAction != "levelup" || now - petActionAt >= 1800UL) {
+      petAction = "idle";
+      petActionAt = now;
+    }
     petUpdateMood();
   }
 
