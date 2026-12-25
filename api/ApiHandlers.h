@@ -34,6 +34,10 @@ void handleState() {
   j += "\"mood\":\""; j += jsonEscape(petMood); j += "\",";
   j += "\"petAction\":\""; j += jsonEscape(petAction); j += "\",";
   j += "\"petLevel\":"; j.concat(petLevel); j += ",";
+  j += "\"petEvolution\":\""; j += petEvolutionStage(); j += "\",";
+  j += "\"petEvolutionName\":\""; j += petEvolutionName(); j += "\",";
+  j += "\"petNextEvolutionLevel\":"; j.concat(petNextEvolutionLevel()); j += ",";
+  j += "\"petXPToEvolution\":"; j.concat(petXPToNextEvolution()); j += ",";
   j += "\"petXP\":"; j.concat(petTotalXP % PET_XP_PER_LEVEL); j += ",";
   j += "\"petXPNext\":"; j.concat(PET_XP_PER_LEVEL); j += ",";
   j += "\"snakeScore\":";    j.concat(snakeScore);      j += ",";
@@ -216,6 +220,8 @@ void handlePet() {
   String j = "{\"ok\":" + String(accepted ? "true" : "false") + ",\"happy\":" + String(petHappiness)
            + ",\"energy\":" + String(petEnergy) + ",\"hunger\":" + String(petHunger)
            + ",\"level\":" + String(petLevel) + ",\"xp\":" + String(petTotalXP % PET_XP_PER_LEVEL)
+           + ",\"evolution\":\"" + String(petEvolutionStage()) + "\",\"evolutionName\":\"" + String(petEvolutionName())
+           + "\",\"nextEvolutionLevel\":" + String(petNextEvolutionLevel()) + ",\"xpToEvolution\":" + String(petXPToNextEvolution())
            + ",\"mood\":\"" + jsonEscape(petMood) + "\",\"action\":\"" + jsonEscape(petAction) + "\"}";
   sendJson(j);
 }

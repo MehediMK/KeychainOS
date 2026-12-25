@@ -70,7 +70,8 @@ void drawPetCharacter(int cx, int cy) {
   const bool playing = petAction == "play";
   const bool celebrating = petAction == "levelup";
   const bool blink = (petFrame % 9 == 0);
-  const int bounce = (playing || celebrating) ? ((petFrame & 1) ? -3 : 2) : ((petFrame & 3) == 0 ? 1 : 0);
+  const bool evolving = (long)(petEvolutionAnimUntil - millis()) > 0;
+  const int bounce = (playing || celebrating || evolving) ? ((petFrame & 1) ? -3 : 2) : ((petFrame & 3) == 0 ? 1 : 0);
   cy += bounce;
 
   // Pixel-style companion body and ears.
@@ -101,6 +102,45 @@ void drawPetCharacter(int cx, int cy) {
     display.drawLine(cx, cy + 9, cx + 5, cy + 5, SSD1306_BLACK);
   }
 
+  // Evolution silhouette: baby has small ears, teen gains a crest,
+  // adult gains a small crown/antenna. All are monochrome OLED primitives.
+  if (petLevel >= 5 && petLevel < 10) {
+    display.fillTriangle(cx - 5, cy - 15, cx, cy - 24, cx + 5, cy - 15, SSD1306_WHITE);
+    display.drawPixel(cx - 24, cy + 13, SSD1306_WHITE);
+    display.drawPixel(cx + 24, cy + 13, SSD1306_WHITE);
+  } else if (petLevel >= 10) {
+    display.drawLine(cx - 8, cy - 16, cx - 8, cy - 23, SSD1306_WHITE);
+    display.drawLine(cx - 8, cy - 23, cx - 3, cy - 19, SSD1306_WHITE);
+    display.drawLine(cx - 3, cy - 19, cx + 2, cy - 25, SSD1306_WHITE);
+    display.drawLine(cx + 2, cy - 25, cx + 7, cy - 16, SSD1306_WHITE);
+  }
+
+  if (petMood == "Bored") {
+    display.drawPixel(cx - 8, cy - 3, SSD1306_BLACK);
+    display.drawPixel(cx + 8, cy - 3, SSD1306_BLACK);
+    display.drawLine(cx - 4, cy + 7, cx + 4, cy + 7, SSD1306_BLACK);
+  }
+
+  if (evolving) {
+    const int sparkle = (petFrame & 1) ? 3 : 0;
+    display.drawPixel(cx - 28, cy - 20 - sparkle, SSD1306_WHITE);
+    display.drawPixel(cx + 28, cy - 17 + sparkle, SSD1306_WHITE);
+    display.drawPixel(cx, cy - 27 - sparkle, SSD1306_WHITE);
+  }
+
+  if (petMood == "Bored") {
+    display.drawPixel(cx - 8, cy - 3, SSD1306_BLACK);
+    display.drawPixel(cx + 8, cy - 3, SSD1306_BLACK);
+    display.drawLine(cx - 4, cy + 7, cx + 4, cy + 7, SSD1306_BLACK);
+  }
+
+  if (evolving) {
+    const int sparkle = (petFrame & 1) ? 3 : 0;
+    display.drawPixel(cx - 28, cy - 20 - sparkle, SSD1306_WHITE);
+    display.drawPixel(cx + 28, cy - 17 + sparkle, SSD1306_WHITE);
+    display.drawPixel(cx, cy - 27 - sparkle, SSD1306_WHITE);
+  }
+
   if (eating) {
     display.drawCircle(cx + 25, cy + 5, 4, SSD1306_WHITE);
     display.drawLine(cx + 25, cy + 1, cx + 27, cy - 3, SSD1306_WHITE);
@@ -118,8 +158,8 @@ void drawPet() {
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
   display.setTextSize(1);
-  display.setCursor(0, 0); display.print("PIXEL PET  LV"); display.print(petLevel);
-  display.setCursor(91, 0); display.print(petMood.substring(0, 6));
+  display.setCursor(0, 0); display.print("PIXEL PET "); display.print(petEvolutionName());
+  display.setCursor(100, 0); display.print("L"); display.print(petLevel);
   display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
 
   drawPetCharacter(64, 31);

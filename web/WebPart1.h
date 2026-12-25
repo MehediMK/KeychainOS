@@ -97,6 +97,27 @@ body[data-theme="light"] .pad button{background:#e2e8f0;}
 .shooterpad button{min-width:74px;height:53px;touch-action:none;user-select:none}
 .pet-stage{min-height:190px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:radial-gradient(circle at 50% 65%,#163b59 0%,#101a2c 48%,transparent 78%);margin:8px 0 14px}
 .pet-avatar{width:126px;height:126px;position:relative;animation:pet-float 2.2s ease-in-out infinite;filter:drop-shadow(0 0 20px #37dfff55)}
+.pet-evolution-hint{font-size:11px;color:var(--muted);margin-top:7px;text-align:right}
+.pet-stage.evo-teen .pet-body{border-radius:38% 38% 32% 32%;box-shadow:inset -9px -10px 0 #1b6d9b55,0 0 25px #37dfff88}
+.pet-stage.evo-teen .pet-ear{height:42px;width:34px}
+.pet-stage.evo-teen .pet-avatar:before{content:"";position:absolute;z-index:3;left:56px;top:17px;width:14px;height:17px;background:linear-gradient(135deg,#c8a6ff,#7c5cff);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 5px #a78bfa)}
+.pet-stage.evo-adult .pet-body{width:100px;height:88px;left:13px;top:28px;border-radius:36% 36% 30% 30%;border-width:4px;box-shadow:inset -10px -11px 0 #1b6d9b66,0 0 30px #9b8cff99}
+.pet-stage.evo-adult .pet-ear{height:45px;width:36px;background:linear-gradient(145deg,#d7c7ff,#8065e8)}
+.pet-stage.evo-adult .pet-avatar:before{content:"✦";position:absolute;z-index:4;left:51px;top:4px;color:#ffe79a;font-size:24px;text-shadow:0 0 10px #ffe79a}
+.pet-stage.evo-adult{background:radial-gradient(circle at 50% 60%,#49336f 0%,#101a2c 55%,transparent 80%)}
+
+
+.pet-stage.evolving{animation:pet-evolve-flash .32s ease-in-out 9;border-color:#ffe79a;box-shadow:0 0 28px #a78bfa66,inset 0 0 24px #37dfff22}
+.pet-stage.evolving .pet-avatar{animation:pet-evolve-grow .8s cubic-bezier(.2,.8,.2,1) 3!important}
+.pet-stage.mood-bored .pet-mouth{width:10px;height:3px;left:59px;top:85px;border:0;border-radius:4px;background:#10233d}
+.pet-stage.mood-bored .pet-fx{opacity:.7;animation:pet-zzz 2.4s ease-in-out infinite}
+.pet-stage:not(.action-sleep) .pet-eye{animation:pet-blink 5.2s infinite}
+.pet-stage.action-sleep .pet-eye,.pet-stage.mood-sleepy .pet-eye{animation:none}
+@keyframes pet-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes pet-evolve-flash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8)}}
+@keyframes pet-evolve-grow{0%{transform:scale(.86) translateY(4px)}55%{transform:scale(1.13) translateY(-10px)}100%{transform:scale(1) translateY(0)}}
+@media(prefers-reduced-motion:reduce){.pet-avatar,.pet-shadow,.pet-fx,.pet-stage.evolving{animation:none!important}.pet-stage.evolving .pet-avatar{animation:none!important}}
+
 .pet-body{position:absolute;left:17px;top:31px;width:92px;height:82px;border-radius:42% 42% 38% 38%;background:linear-gradient(145deg,#b9f5ff,#37dfff 58%,#4e78d9);border:3px solid #d8fbff;box-shadow:inset -9px -10px 0 #1b6d9b55,0 0 22px #37dfff55}
 .pet-ear{position:absolute;top:20px;width:31px;height:37px;background:#37dfff;border:3px solid #d8fbff;border-radius:70% 70% 20% 20%;z-index:0}.pet-ear.left{left:23px;transform:rotate(-22deg)}.pet-ear.right{right:23px;transform:rotate(22deg)}
 .pet-eye{position:absolute;top:61px;width:9px;height:13px;border-radius:50%;background:#10233d;z-index:2}.pet-eye.left{left:43px}.pet-eye.right{right:43px}
